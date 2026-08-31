@@ -73,6 +73,41 @@ Geospatial Big Data Mining · Land Use Simulation · Urban Modeling & Computing 
 
 ### Publications
 
+**12 publications** · **11 venues** · 2 ESI Highly Cited
+
+<p align="left">
+  <a href="https://www.sciencedirect.com/journal/cities" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-cities.png" height="60" alt="Cities"/>
+  </a>
+  <a href="https://www.tandfonline.com/journals/tgis20" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-ijgis.png" height="60" alt="IJGIS"/>
+  </a>
+  <a href="https://www.sciencedirect.com/journal/landscape-and-urban-planning" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-lup.png" height="60" alt="Landscape and Urban Planning"/>
+  </a>
+  <a href="https://www.sciencedirect.com/journal/computers-environment-and-urban-systems" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-ceus.png" height="60" alt="CEUS"/>
+  </a>
+  <a href="https://www.sciencedirect.com/journal/health-and-place" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-health-place.png" height="60" alt="Health &amp; Place"/>
+  </a>
+  <a href="https://www.sciencedirect.com/journal/international-journal-of-applied-earth-observation-and-geoinformation" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-jag.png" height="60" alt="JAG"/>
+  </a>
+  <a href="https://onlinelibrary.wiley.com/journal/14679671" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-tgis.png" height="60" alt="Transactions in GIS"/>
+  </a>
+  <a href="https://www.tandfonline.com/journals/tgsi20" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-gsis.png" height="60" alt="GSIS"/>
+  </a>
+  <a href="https://www.sciencedirect.com/journal/environmental-modelling-and-software" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-ems.png" height="60" alt="EMS"/>
+  </a>
+  <a href="https://www.upi-planning.org.cn" target="_blank" rel="noreferrer">
+    <img src="static/images/journal-upi.png" height="60" alt="国际城市规划"/>
+  </a>
+</p>
+
 #### 2026
 
 ##### Simulating urban economic development in metropolitan areas using coupled S-curve and Cellular Automata
