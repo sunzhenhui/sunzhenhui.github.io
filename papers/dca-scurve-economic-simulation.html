@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DCA + S-curve Economic Simulation | Zhenhui Sun</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../static/css/papers.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+
+<nav class="back-nav">
+  <div class="container">
+    <a href="../">Zhenhui Sun</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="venue-tag">Transactions in GIS · 2026</span>
+    <h1>Simulating Urban Economic Development in Metropolitan Areas Using Coupled S-Curve and Cellular Automata</h1>
+    <p class="authors">
+      Yao Yao<sup>1,2,3,4,5</sup>, Chenglong Zeng<sup>2</sup>, Jiayao Liu<sup>2</sup>, Dongsheng Chen<sup>6</sup>,
+      <strong>Zhenhui Sun</strong><sup>7</sup>, Kun Zhou<sup>8</sup>, Jiapeng Han<sup>2</sup>, Qingfeng Guan<sup>2,3</sup>
+    </p>
+    <p class="note">
+      <sup>6</sup> Corresponding author (dongsheng.chen@tum.de).
+      <sup>7</sup> Key Laboratory of Geographic Information Science (Ministry of Education), East China Normal University.
+    </p>
+    <p class="venue">Transactions in GIS · 2026 · 30:e70388 · Open Access</p>
+    <p class="meta">DOI: <a href="https://doi.org/10.1111/tgis.70388" target="_blank">10.1111/tgis.70388</a></p>
+    <div class="links">
+      <a href="https://doi.org/10.1111/tgis.70388" target="_blank">Paper</a>
+      <a href="https://doi.org/10.1111/tgis.70388" target="_blank">DOI</a>
+    </div>
+  </div>
+</header>
+
+<section class="teaser">
+  <div class="container">
+    <img src="../static/images/dca-teaser.png" alt="Differences in CA model mechanisms"
+         onerror="this.parentElement.innerHTML='<div class=\'placeholder\'>Teaser image — place at static/images/dca-fig1-ca-models.jpg</div>'">
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Abstract</h2>
+    <p>
+      Urban economic forecasting is crucial for the formulation of a macroeconomic development strategy for a region
+      toward harmonious socio-economic and ecological progress. Cellular Automata (CA) enables fine-grained urban
+      economic modelling, but its conventional discrete-state structure performs poorly when handling continuous economic
+      variables like GDP density, and furthermore often lacks the ability to integrate with general economic growth
+      patterns. These shortcomings ultimately compromise the simulation accuracy of urban economic dynamics. This paper
+      innovatively proposes a <strong>continuous-state Density Cellular Automata (DCA)</strong> framework integrated with
+      <strong>S-shaped economic growth responses</strong>, aiming to enhance GDP density simulation accuracy. Taking the
+      Wuhan metropolitan area as a case, we simulated the 2010–2020 GDP density evolution and compared the performance
+      with two baseline models. The results indicate that all cities in the metropolitan area follow S-shaped growth but
+      with significant inter-city differences. The DCA demonstrates a
+      <strong>58.21% reduction in MAE</strong> compared to the discrete-state PLUS model and a
+      <strong>29.78% decrease in RMSE</strong> relative to the conventional continuous-state Gray-Cells CA model. The
+      scale effect analysis shows that smaller zoning scales improve the accuracy of economic simulations. DCA can
+      provide references of economic trends and support urban planners and managers in balancing urbanization with the
+      ecological environment.
+    </p>
+    <div class="keywords">
+      <span>Keywords: </span>
+      <span class="tag">cellular automata</span>
+      <span class="tag">continuous-state simulation</span>
+      <span class="tag">S-curve</span>
+      <span class="tag">spatiotemporal modeling</span>
+      <span class="tag">urban economic forecasting</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 1. Introduction ===== -->
+<section class="section">
+  <div class="container">
+    <h2>1. Introduction</h2>
+    <p>
+      Metropolitan areas are pivotal drivers of economic, industrial, and technological innovation after the reform and
+      opening up of China. Rapid urban economic growth has nevertheless precipitated environmental challenges,
+      resource overconsumption, and intensifying urban–rural disparities. <em>Cellular Automata</em> (CA) is a natural
+      framework for fine-grained urban economic simulation because it models the local interactions of cells with coupled
+      spatial and economic characteristics. However, conventional urban CA models are designed around
+      <strong>discrete land-use states</strong>, which forces continuous quantities such as GDP density to be discretized
+      into a small number of categories and biases forecasts.
+    </p>
+    <p>
+      Some continuous-state extensions exist. The Gray-Cells CA (Yeh and Li 2002) introduces the concept of urban density
+      to represent the continuous level of urbanization, but its <strong>distance-decay assumption</strong> is only valid
+      for ideal concentric cities. In reality, metropolitan areas exhibit spatially heterogeneous, multi-core patterns
+      that such geographic-deterministic assumptions cannot reproduce.
+    </p>
+    <p>
+      The <strong>S-curve model</strong> captures both the initial acceleration and later saturation of GDP growth —
+      two defining features of metropolitan economic development under resource and infrastructure constraints — and is
+      widely used in urban-economic and urbanization studies. Unlike power functions or binary logistic regressions, the
+      S-curve inherently models non-linear, saturating growth.
+    </p>
+    <p>
+      This study combines these two ideas into a unified framework: <strong>Density Cellular Automata</strong> (DCA),
+      a continuous-state CA model driven by per-region S-curve growth functions, designed to expose the complex
+      distribution of metropolitan GDP density with sufficient spatial detail for planning.
+    </p>
+
+    <figure>
+      <img src="../static/images/dca-fig1-ca-models.jpg" alt="Comparison of discrete-state, Gray-cell, and DCA models">
+      <figcaption>Fig. 1. Differences in key mechanisms among different CA models for spatial economic simulation. (A) Conventional discrete-state based CA. (B) Gray-cell CA, a representative continuous-based CA model. (C) The proposed DCA.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 2. Study Area and Data ===== -->
+<section class="section">
+  <div class="container">
+    <h2>2. Study Area and Data</h2>
+    <p>
+      The study area is the <strong>Wuhan "1 + 8" metropolitan area</strong>, covering eight neighboring large and
+      medium-sized cities plus Wuhan — the largest city in central China. The region accounts for one-third of Hubei
+      Province's land area and one-half of its population, and exhibits a pronounced urban–rural dual economic
+      structure that makes it a challenging case for economic modeling.
+    </p>
+    <p>
+      Three data sources are used:
+    </p>
+    <ul>
+      <li><strong>Land-use data (2010, 2020):</strong> China's 30 m annual land-use dataset, six classes (cropland,
+          forest, grass, water, building, unused) from the Resource and Environmental Science Data Platform.</li>
+      <li><strong>GDP distribution data (2010, 2020):</strong> 1 km-grid GDP density from the same data platform.</li>
+      <li><strong>Spatial auxiliary variables:</strong> Gaode POIs, OSM road networks, and DEM-derived slope, all
+          resampled to 1 km and normalized to [0, 1].</li>
+    </ul>
+
+    <figure>
+      <img src="../static/images/dca-fig2-landuse.jpg" alt="Wuhan metropolitan area land use in 2010 and 2020">
+      <figcaption>Fig. 2. Urban land-use data for the Wuhan metropolitan area in (A) 2010 and (B) 2020.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../static/images/dca-fig3-gdp.jpg" alt="Wuhan metropolitan area GDP distribution in 2010 and 2020">
+      <figcaption>Fig. 3. GDP distributions (10,000 CNY per km²) in the Wuhan metropolitan area in (A) 2010 and (B) 2020.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../static/images/dca-fig4-variables.jpg" alt="Spatial auxiliary variables">
+      <figcaption>Fig. 4. Spatial auxiliary variables used in this study, including topographic, transportation, industrial, and commercial drivers.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 3. Methodology ===== -->
+<section class="section">
+  <div class="container">
+    <h2>3. Methodology</h2>
+    <p>
+      The proposed DCA framework consists of three steps:
+    </p>
+    <ol>
+      <li><strong>Construction of Density Cellular Automata</strong> — a continuous-state CA that updates both cell
+          state and cell density of development.</li>
+      <li><strong>Construction of S-curve models</strong> — one S-curve per administrative unit, fitted to historical
+          GDP density to capture regional growth trends.</li>
+      <li><strong>Urban economic simulation</strong> — S-curve-driven density updates combined with CA conversion
+          rules, evaluated against ground truth in 2020.</li>
+    </ol>
+
+    <figure>
+      <img src="../static/images/dca-fig5-workflow.jpg" alt="DCA workflow">
+      <figcaption>Fig. 5. Workflow of the proposed DCA framework, comprising data preparation, DCA construction, S-curve construction, and economic simulation.</figcaption>
+    </figure>
+
+    <h3>3.1 Construction of Density Cellular Automata</h3>
+    <p>
+      In conventional CA, cell states transition discretely between land-use classes, ignoring within-cell density
+      variation. The DCA extends the cell state to a continuous "gray-cell" representation. The continuous cell-state
+      update is governed by:
+    </p>
+    <p style="text-align:center;">
+      <em>ΔG<sub>i</sub><sup>t</sup> = (Σ<sub>j∈Ω<sub>N</sub></sub> Density<sub>j</sub> / Density<sub>max</sub> · πl²) × Pg<sub>i</sub><sup>t</sup> × Ω<sub>i</sub><sup>t</sup> × Pr<sub>i</sub><sup>t</sup></em>
+    </p>
+    <p>
+      where the neighborhood function aggregates density within a Moore (8-cell) neighborhood of side <em>l</em> = 1 km,
+      and the overall transition is modulated by the development probability <em>Pg</em>, the neighborhood constraint
+      <em>Ω</em>, and the random factor <em>Pr</em>. A cell reaching density 1.0 is fully converted to urban land.
+    </p>
+
+    <h3>3.2 Construction of S-Curve Models</h3>
+    <p>
+      Examining Wuhan's 2010–2020 GDP growth reveals that the GDP growth-rate curve is well-described by the
+      derivative of an S-curve: an initially sluggish start, an accelerating middle phase, and a decelerating saturation
+      phase. For each administrative unit we fit an S-curve of the form
+    </p>
+    <p style="text-align:center;">
+      <em>U(density) = x<sub>m</sub> / (1 + (x<sub>m</sub>/x<sub>0</sub> − 1) · e<sup>−r·density</sup>)</em>
+    </p>
+    <p>
+      where <em>x<sub>m</sub></em> is the asymptotic maximum GDP density, <em>x<sub>0</sub></em> is the initial GDP
+      density, and <em>r</em> is the intrinsic growth-rate parameter. Parameters are estimated per administrative
+      unit via nonlinear least squares and held constant over the simulation horizon.
+    </p>
+
+    <h3>3.3 Urban Economic Simulation</h3>
+    <p>
+      At each iteration, the continuous cell state is updated by the S-curve response <em>U(·)</em> plus a random
+      allocation term that captures the unpredictable economic shocks in an open complex system:
+    </p>
+    <p style="text-align:center;">
+      <em>Density<sub>i</sub><sup>t</sup> = RA × Density<sub>i</sub><sup>t−1</sup> + U(Density<sub>i</sub><sup>t−1</sup>)</em>
+    </p>
+    <p>
+      where <em>RA = 1 + (γ − 0.5)/0.5 × β</em>, with <em>γ</em> uniform on [0, 1] and <em>β</em> = 1 controlling
+      stochastic amplitude. Sensitivity analyses reported in the Supporting Information confirm this setting achieves
+      local optimum.
+    </p>
+
+    <h3>3.4 Baseline Models</h3>
+    <ul>
+      <li><strong>PLUS</strong> — a representative discrete-state CA using land-expansion analysis and multi-type
+          random patch seeding, for pixel-level comparison.</li>
+      <li><strong>Gray-Cells CA</strong> — the representative continuous-state CA based on the distance-decay
+          assumption.</li>
+      <li><strong>ARIMA</strong> and <strong>Random Forest</strong> — classical city-level baselines for time-series
+          and nonlinear regression.</li>
+    </ul>
+
+    <h3>3.5 Accuracy Assessment</h3>
+    <p>
+      Because DCA simulates a continuous variable, the evaluation uses <strong>MAPE, RMSE, and MAE</strong> rather than
+      the discrete-state Figure-of-Merit. MAE is treated as the most representative metric because RMSE is sensitive
+      to outliers in a multi-center metropolitan area.
+    </p>
+
+    <h3>3.6 Counterfactual Simulation for Policy Evaluation</h3>
+    <p>
+      Following Chen et al. (2019), policy-related elements (ring roads, expressways, railways, and cooperative
+      sub-groups from the Wuhan Metropolitan Area Master Plan) are folded into the overall development probability:
+    </p>
+    <p style="text-align:center;">
+      <em>Pg<sub>i</sub><sup>cf</sup> = Pg<sub>i</sub><sup>origin</sup> × (1 + d) × Trend</em>
+    </p>
+    <p>
+      where <em>d</em> is the distance to policy-related elements and <em>Trend</em> differentiates land uses favorable
+      (1.0) and unfavorable (0.2) to economic development. This enables "what-if" evaluation of the master plan against
+      the 2020 actual outcome.
+    </p>
+  </div>
+</section>
+
+<!-- ===== 4. Results ===== -->
+<section class="section">
+  <div class="container">
+    <h2>4. Results</h2>
+
+    <h3>4.1 Economic Growth Analysis in the Metropolitan Area</h3>
+    <p>
+      The growth-rate curve derived from Wuhan's actual 2010–2020 GDP data closely matches the derivative of the
+      S-curve model, motivating the integration of S-curve dynamics into CA. At the pixel level, DCA reduces
+      <strong>MAE by 58.21%</strong> vs. PLUS and <strong>RMSE by 29.78%</strong> vs. Gray-Cells CA. At the city level,
+      DCA again outperforms all baselines, with the largest RMSE reduction observed in Wuhan (from 43,399 to 25,250,
+      a 41.82% drop) and the largest MAPE reduction in Tianmen (from 233.98% to 49.74%, a 78.74% drop).
+    </p>
+
+    <figure>
+      <img src="../static/images/dca-fig6-scurve.jpg" alt="S-curve trend of GDP growth rate">
+      <figcaption>Fig. 6. Trend of GDP growth rate in the Wuhan metropolitan area. (A) Conceptual S-curve model. (B) Actual GDP data in the study area.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../static/images/dca-fig7-gdp-simulation.jpg" alt="Simulated GDP distribution in 2020">
+      <figcaption>Fig. 7. Simulated GDP change (10,000 CNY per km²) in the Wuhan metropolitan area in 2020. (A) Ground truth. (B) PLUS. (C) Gray-cells CA. (D) The proposed DCA.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="../static/images/dca-fig8-regions.jpg" alt="Detailed simulated GDP changes in 9 representative regions">
+      <figcaption>Fig. 8. Detailed simulated GDP changes (10,000 CNY per km²) in the Wuhan metropolitan area in 2020. Regions 1–9 are Wuhan, Huangshi, Ezhou, Huanggang, Xiaogan, Xianning, Xiantao, Tianmen, and Qianjiang. (A) Ground truth; (B) PLUS; (C) Gray-cells CA; (D) DCA.</figcaption>
+    </figure>
+
+    <h3>4.2 Profile Analysis Along the Metropolitan Spine</h3>
+    <p>
+      An error-context analysis along a profile crossing the metropolitan area shows that absolute errors peak in the
+      Wuhan core area and the Ezhou-Huangshi core area, both of which coincide with the highest road-network density
+      (172.30 unit/km² of POIs in Region 1) and most complex land-use transitions. Region 3 — dominated by stable
+      land-use types — exhibits lower and more stable errors. This indicates that DCA accuracy is most challenged in
+      highly urbanized cores where infill development and mixed-use transitions dominate.
+    </p>
+
+    <figure>
+      <img src="../static/images/dca-fig9-profile.jpg" alt="Profile analysis of errors and accessibility">
+      <figcaption>Fig. 9. Profile analysis. (A) Spatial distributions of GDP in 2020 and the economic line. (B) Absolute errors of the simulation results along the profile. (C) Road network density in the three regions. (D) POI density in the three regions.</figcaption>
+    </figure>
+
+    <h3>4.3 Impact of the Metropolitan Master Plan</h3>
+    <p>
+      A counterfactual simulation in which the master plan's transport network and four cooperative sub-groups
+      (Huangshi-Ezhou-Huanggang; Xiantao-Qianjiang-Tianmen; Xiaogan-Hanchuan-Yingcheng; Xianning-Chibi-Jiayu) are
+      implemented from 2010 shows an overall <strong>0.96% increase</strong> in metropolitan GDP (2,503,271 CNY).
+      Wuhan benefits most with a 1.76% growth, while Huangshi (0.90%), Xiaogan (0.73%), Xianning (0.66%), and Ezhou
+      (0.40%) form a secondary cluster along the planned corridors. Peripheral areas such as Tianmen (−0.37%),
+      Huanggang (−1.22%), and Xiantao (−2.60%) experience a "siphoning effect" because stronger transportation
+      corridors redirect development probability toward core nodes.
+    </p>
+
+    <figure>
+      <img src="../static/images/dca-fig10-counterfactual.jpg" alt="Counterfactual simulation of master plan">
+      <figcaption>Fig. 10. Counterfactual simulation assessing the impact of regional coordinated development policies. (A) Key transport elements and four cooperative sub-groups. (B) Counterfactual GDP distribution in 2020. (C, E) Positive and negative differences vs. actual GDP. (D, F) Spatial details by sub-group.</figcaption>
+    </figure>
+
+    <h3>4.4 Sensitivity to Zoning Settings</h3>
+    <p>
+      Switching from municipal-level to county-level administrative divisions reduces RMSE by 15.35% overall (an
+      improvement of 2,084.51 in metropolitan RMSE) and MAE by 78.98 in absolute terms, while MAPE varies by less
+      than ±1%. Smaller analytical units capture intra-city heterogeneity and mitigate outlier distortions,
+      stabilizing simulations in non-core cities. Parameter sensitivity analyses on sampling rate, the number of
+      decision trees, neighborhood size, and cell radius all reach local optima under the adopted settings.
+    </p>
+
+    <figure>
+      <img src="../static/images/dca-fig11-zoning.jpg" alt="Accuracy at municipal vs. county zoning">
+      <figcaption>Fig. 11. Accuracy of DCA economic simulation at the municipal and county levels. (A1–A2) MAPE and changes. (B1–B2) RMSE and changes. (C1–C2) MAE and changes.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 5. Discussion ===== -->
+<section class="section">
+  <div class="container">
+    <h2>5. Discussion</h2>
+    <p>
+      The DCA framework makes metropolitan economic simulation more accurate by replacing geographic-determinism with
+      evolutionary spatiotemporal dynamics. Continuous states free the model from the discretization bias inherent in
+      conventional CA, while per-region S-curve priors ensure that growth dynamics respect the long-term saturation
+      behavior characteristic of metropolitan economies. The model outperforms both a representative discrete-state CA
+      (PLUS) and the canonical continuous-state Gray-Cells CA, demonstrating that the S-curve-CA coupling is the key
+      driver of accuracy.
+    </p>
+    <p>
+      Spatial heterogeneity in simulation accuracy reveals an important pattern: DCA performs best in the metropolitan
+      core (Wuhan, Ezhou-Huangshi) and weakest in peripheral mountainous cities (Xianning, Tianmen). This is consistent
+      with the dual-core structure of Wuhan's urban agglomeration and indicates that DCA is most applicable to
+      economically integrated metropolitan regions. For peripheral cities, improvements in transportation connectivity
+      should be prioritized alongside modeling refinements.
+    </p>
+    <p>
+      The counterfactual results also caution against simplistic spatial planning: rapid infrastructure development
+      can amplify a "siphoning effect" in economically damaged regions, eroding rather than reinforcing their growth.
+      Effective regional integration therefore requires combining spatial policies with non-spatial compensation
+      policies to achieve Pareto-optimality at the metropolitan level.
+    </p>
+    <p>
+      Several limitations remain. The S-curve parameters are calibrated per administrative unit and held constant
+      over the simulation horizon; structural shocks (large-scale industrial relocation, prolonged recession) are not
+      endogenously absorbed. The POI and auxiliary data reflect 2018 conditions due to data availability, which may
+      introduce small biases in peripheral areas. Future work will couple DCA with forward-looking regional output
+      forecasting models and extend the framework to additional metropolitan regions.
+    </p>
+  </div>
+</section>
+
+<!-- ===== 6. Conclusion ===== -->
+<section class="section">
+  <div class="container">
+    <h2>6. Conclusion</h2>
+    <p>
+      This study proposes an urban economic simulation framework based on <strong>Density Cellular Automata</strong>
+      integrated with the <strong>S-curve model</strong>, facing the challenge of simulating urban continuous
+      variables. Applied to the Wuhan metropolitan area, the framework demonstrates:
+    </p>
+    <ol>
+      <li>A <strong>continuous-state CA</strong> that integrates S-curve-driven density evolution with conventional
+          land-use conversion rules, improving both RMSE and MAE over discrete-state and Gray-Cells baselines.</li>
+      <li>Counterfactual evidence that the Wuhan Metropolitan Area Master Plan would have produced a 0.96% net GDP
+          gain concentrated along planned transport corridors, with a measurable "siphoning effect" in peripheral
+          areas.</li>
+      <li>That <strong>finer administrative divisions</strong> significantly enhance simulation fidelity by capturing
+          intra-city heterogeneity.</li>
+      <li>Policy guidance for metropolitan planning — leverage land-use constraints along corridors, prioritize
+          industrial transfer receiving parks at network intersections, and introduce non-spatial compensation in
+          economically damaged regions.</li>
+    </ol>
+    <p>
+      The framework provides a structured basis for fine-grained metropolitan economic forecasting and supports the
+      design of spatially targeted policies that balance urbanization with the ecological environment.
+    </p>
+  </div>
+</section>
+
+<!-- ===== BibTeX ===== -->
+<section class="bibtex">
+  <div class="container">
+    <h2>BibTeX</h2>
+    <pre>
+@article{https://doi.org/10.1111/tgis.70388,
+    author = {Yao, Yao and Zeng, Chenglong and Liu, Jiayao and Chen, Dongsheng and Sun, Zhenhui and Zhou, Kun and Han, Jiapeng and Guan, Qingfeng},
+    title = {Simulating Urban Economic Development in Metropolitan Areas Using Coupled S-Curve and Cellular Automata},
+    journal = {Transactions in GIS},
+    volume = {30},
+    number = {6},
+    pages = {e70388},
+    doi = {https://doi.org/10.1111/tgis.70388},
+    url = {https://onlinelibrary.wiley.com/doi/abs/10.1111/tgis.70388},
+    eprint = {https://onlinelibrary.wiley.com/doi/pdf/10.1111/tgis.70388},
+    note = {e70388 1831503},
+    year = {2026}
+}
+    </pre>
+  </div>
+</section>
+
+<div class="ai-summary-note">
+  <div class="container">
+    <p>本文内容由 DeepSeek-V4 Pro AI 自动总结生成，仅供参考。详细信息请以原文为准。</p>
+    <p class="ai-summary-en">Content on this page is AI-summarized by DeepSeek-V4 Pro. Please refer to the original publication for authoritative information.</p>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">&copy; 2026 Zhenhui Sun</div>
+</footer>
+
+</body>
+</html>

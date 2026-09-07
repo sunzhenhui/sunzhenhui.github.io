@@ -112,7 +112,7 @@ Geospatial Big Data Mining · Land Use Simulation · Urban Modeling & Computing 
 
 ##### Simulating urban economic development in metropolitan areas using coupled S-curve and Cellular Automata
 *Transactions in GIS* · 2026
-[Coming soon]
+[Link](papers/dca-scurve-economic-simulation.html)
 
 ##### New Pathways for UN SDGs Spatialization: GeoSDG Toolkit Empowering the Sustainable Future under a Spatial Context
 *International Journal of Geographical Information Science* · 2026
