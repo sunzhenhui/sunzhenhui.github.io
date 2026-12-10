@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>微信小程序跳转演示</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.25rem;
+      box-sizing: border-box;
+      place-items: center;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    main {
+      width: min(100%, 26rem);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.5rem;
+    }
+
+    .launch-button {
+      display: block;
+      margin: 1.5rem 0 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      background: #067647;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .launch-button:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    .hint {
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>微信小程序跳转演示</h1>
+    <p>点击按钮，在微信中打开 wx-demo 首页。</p>
+    <a class="launch-button" href="weixin://dl/business/?appid=wx41f6784ad4052201&amp;path=pages/index/index&amp;env_version=release">打开微信小程序</a>
+    <p class="hint">请使用已安装微信的手机，在系统浏览器中打开本页。</p>
+  </main>
+</body>
+</html>
